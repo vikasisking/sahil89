@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AutoClip Studio — AI Viral Clip Generator</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="brand">
+        <span class="logo-badge">AC</span>
+        <div>
+          <h1>AutoClip Studio</h1>
+          <p class="subtitle">YouTube to 9:16 Viral Shorts &middot; Hormozi Captions &middot; Telegram Archive</p>
+        </div>
+      </div>
+      <nav class="tabs" aria-label="Primary">
+        <button type="button" id="tabNewJob" class="tab-btn active">New Job</button>
+        <button type="button" id="tabHistory" class="tab-btn">History</button>
+      </nav>
+    </header>
+
+    <section class="card settings-card">
+      <h2>Connection Settings</h2>
+      <div class="grid-2">
+        <div class="field">
+          <label for="apiBaseUrl">Backend API URL</label>
+          <input
+            type="url"
+            id="apiBaseUrl"
+            placeholder="https://api.yourdomain.com"
+            autocomplete="url"
+          />
+        </div>
+        <div class="field">
+          <label for="apiKey">API Secret Key (<code>X-API-Key</code>)</label>
+          <div class="input-group">
+            <input
+              type="password"
+              id="apiKey"
+              placeholder="Enter your API_SECRET_KEY"
+              autocomplete="off"
+            />
+            <button type="button" id="toggleKeyBtn" class="btn-secondary btn-sm">Show</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <main id="newJobPanel">
+      <section class="card form-card">
+        <h2>Create Viral Clips</h2>
+        <form id="clipForm">
+          <div class="field">
+            <label for="youtubeUrl">YouTube Video URL</label>
+            <input
+              type="url"
+              id="youtubeUrl"
+              placeholder="https://www.youtube.com/watch?v=..."
+              required
+            />
+          </div>
+
+          <div class="grid-3">
+            <div class="field">
+              <label for="jobMode">Clip Selection Mode</label>
+              <select id="jobMode">
+                <option value="auto" selected>Auto AI (Viral Hooks)</option>
+                <option value="manual">Manual Time Range</option>
+              </select>
+            </div>
+
+            <div class="field" id="maxClipsField">
+              <label for="maxClips">Max Clips (1–5)</label>
+              <select id="maxClips">
+                <option value="1">1 Clip</option>
+                <option value="2">2 Clips</option>
+                <option value="3" selected>3 Clips</option>
+                <option value="4">4 Clips</option>
+                <option value="5">5 Clips</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="cropMode">9:16 Framing Mode</label>
+              <select id="cropMode">
+                <option value="blur_fit" selected>Blur-Background Fit (Recommended)</option>
+                <option value="center_crop">Center Crop 9:16</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="manualRangeRow" class="grid-2 hidden" style="margin-top: 14px;">
+            <div class="field">
+              <label for="manualStart">Start Time (MM:SS or seconds)</label>
+              <input type="text" id="manualStart" placeholder="01:20" />
+            </div>
+            <div class="field">
+              <label for="manualEnd">End Time (MM:SS or seconds)</label>
+              <input type="text" id="manualEnd" placeholder="02:05" />
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="field">
+              <label for="subtitleLanguage">Subtitle Language</label>
+              <select id="subtitleLanguage">
+                <option value="hinglish" selected>Hinglish (Latin Mix)</option>
+                <option value="hindi">Hindi (Devanagari)</option>
+                <option value="english">English</option>
+                <option value="none">None (No Subtitles)</option>
+              </select>
+            </div>
+
+            <div class="field" id="subtitleStyleField">
+              <label for="subtitleStyle">Subtitle Style</label>
+              <select id="subtitleStyle">
+                <option value="HORMOZI" selected>Hormozi (Yellow Pop)</option>
+                <option value="STORYTELLER">Storyteller (Cyan Clean)</option>
+                <option value="CINEMATIC">Cinematic (Green Accent)</option>
+                <option value="DEFAULT">Default (Bold White/Yellow)</option>
+              </select>
+            </div>
+
+            <div class="field toggles-pair">
+              <div class="toggle-item" id="burnToggleWrap">
+                <label for="burnSubtitles">Burn Subtitles</label>
+                <label class="switch">
+                  <input type="checkbox" id="burnSubtitles" checked />
+                  <span class="slider"></span>
+                </label>
+              </div>
+              <div class="toggle-item">
+                <label for="generateThumbnail">Thumbnail</label>
+                <label class="switch">
+                  <input type="checkbox" id="generateThumbnail" checked />
+                  <span class="slider"></span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button type="submit" id="submitBtn" class="btn-primary">
+              Generate Clips
+            </button>
+          </div>
+        </form>
+
+        <div id="statusBox" class="status-box hidden">
+          <div class="status-header">
+            <span id="statusText">Queued...</span>
+            <span id="progressPercent">0%</span>
+          </div>
+          <div class="progress-track">
+            <div id="progressBar" class="progress-fill" style="width: 0%"></div>
+          </div>
+          <div class="status-footer">
+            <p id="jobMeta" class="job-meta"></p>
+            <p id="etaText" class="eta-meta"></p>
+          </div>
+        </div>
+
+        <div id="errorBox" class="error-box hidden"></div>
+      </section>
+    </main>
+
+    <section id="historyPanel" class="card hidden">
+      <div class="results-header">
+        <h2>Job History (VPS + Telegram Archive)</h2>
+        <button type="button" id="refreshHistoryBtn" class="btn-secondary btn-sm">Refresh</button>
+      </div>
+      <div id="historyList" class="history-list"></div>
+    </section>
+
+    <section id="resultsSection" class="results-section hidden">
+      <div class="results-header">
+        <div class="results-title-group">
+          <h2 id="resultsTitle">Generated Clips</h2>
+          <span id="resultsCount" class="badge">0 clips</span>
+        </div>
+        <button type="button" id="downloadAllBtn" class="btn-primary btn-zip hidden">
+          Download All (.ZIP)
+        </button>
+      </div>
+      <div id="clipsGrid" class="clips-grid"></div>
+    </section>
+
+    <footer class="footer-credit">
+      <span>&copy; 2026 Vikas Gupta &middot; AutoClip Studio</span>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
